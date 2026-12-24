@@ -33,9 +33,10 @@ if (ok) {
 <a id="open">Open</a><p>You can close this page afterwards.</p>
 <script>
 const $ = i => document.getElementById(i);
-if (ok) { $('t').textContent = navigator.standalone ? name : 'Add ' + name; $('open').href = link; if (art) $('icon').src = art; else $('icon').hidden = true; if (navigator.standalone) { document.body.className = 'app'; if (tint) document.body.style.background = tint; $('t').hidden = true; setTimeout(() => $('open').hidden = false, 1500); $('open').hidden = true;
+if (ok) { $('t').textContent = navigator.standalone ? name : 'Add ' + name; $('open').href = link; if (art) $('icon').src = art; else $('icon').hidden = true; if (navigator.standalone) { document.body.className = 'app'; if (tint) document.body.style.background = tint; $('t').hidden = true; let late = 0;
   // The icon is painted first, so what comes up is the app and never an empty page.
-  const go = () => requestAnimationFrame(() => setTimeout(() => { location.href = link; }, 30));
+  // The button is only for when the app didn't come up.
+  const go = () => { $('open').hidden = true; clearTimeout(late); late = setTimeout(() => { $('open').hidden = document.visibilityState !== 'visible'; }, 4000); requestAnimationFrame(() => setTimeout(() => { location.href = link; }, 30)); };
   $('icon').decode().catch(() => {}).then(go); addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') go(); }); } }
 else { $('t').textContent = 'Open this page from Unhusk'; $('icon').hidden = true; $('open').hidden = true; document.querySelector('ol').hidden = true; }
 </script></body></html>
