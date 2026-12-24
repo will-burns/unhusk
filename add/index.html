@@ -19,6 +19,11 @@ if (ok) {
   const m = document.createElement('meta'); m.name = 'apple-mobile-web-app-title'; m.content = name; document.head.appendChild(m);
   if (art) add('link', { rel: 'apple-touch-icon', href: art });
   if (navigator.standalone && tint) document.documentElement.style.background = tint;
+  // iOS shows this picture from the tap until the page is there, instead of an empty white sheet.
+  if (!navigator.standalone && art) { const p = new Image(); p.onload = () => {
+    const d = devicePixelRatio || 3, w = Math.round(Math.min(screen.width, screen.height) * d), h = Math.round(Math.max(screen.width, screen.height) * d), s = 104 * d, x = (w - s) / 2, y = (h - s) / 2;
+    const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = w; c.height = h; g.fillStyle = tint || '#fff'; g.fillRect(0, 0, w, h);
+    g.beginPath(); g.roundRect(x, y, s, s, s * .2237); g.clip(); g.drawImage(p, x, y, s, s); add('link', { rel: 'apple-touch-startup-image', href: c.toDataURL('image/png') }); }; p.src = art; }
   // Kept on the phone, so the icon also works without a connection.
   if (navigator.serviceWorker) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
