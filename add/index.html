@@ -8,7 +8,9 @@
 *{box-sizing:border-box}body{margin:0;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:32px 24px calc(96px + env(safe-area-inset-bottom));font:17px/1.45 -apple-system,system-ui,sans-serif;color:var(--ink);background:var(--bg);text-align:center}
 #icon{width:124px;height:124px;border-radius:27.7px;box-shadow:0 12px 34px rgba(0,0,0,.18)}h1{font-size:28px;letter-spacing:-.02em;margin:0;line-height:1.15}
 ol{list-style:none;margin:0;padding:8px 20px;width:100%;max-width:360px;background:var(--card);border-radius:24px;text-align:left}li{display:flex;gap:14px;align-items:center;padding:13px 0;font-weight:500}li b{flex:none;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:14px}svg{vertical-align:-4px;margin:0 2px}
-a{color:var(--bg);background:var(--ink);font-weight:600;text-decoration:none;padding:16px 40px;border-radius:99px}.app ol,.app p{display:none}.app{padding:0}.app #icon{width:104px;height:104px;border-radius:23.3px}p{color:var(--soft);margin:0;max-width:320px;font-size:15px}[hidden]{display:none!important}</style>
+a{color:var(--bg);background:var(--ink);font-weight:600;text-decoration:none;padding:16px 40px;border-radius:99px}.app ol,.app p{display:none}.app{padding:0}.app #icon{width:104px;height:104px;border-radius:23.3px}p{color:var(--soft);margin:0;max-width:320px;font-size:15px}[hidden]{display:none!important}
+.in{justify-content:flex-start;padding-top:12vh}.in ol,.in #open,.in p{display:none}#how{display:none}.in #how{display:block;font-size:20px;line-height:1.4;font-weight:600;max-width:300px}#how span{color:var(--soft);font-weight:500}
+#arrow{display:none}.at #arrow{display:block;position:fixed;right:135px;bottom:calc(env(safe-area-inset-bottom) + 14px);width:32px;height:92px;animation:nod 1.1s ease-in-out infinite alternate}@keyframes nod{to{transform:translateY(12px)}}@media(prefers-reduced-motion:reduce){#arrow{animation:none!important}}</style>
 <script>
 // Everything about the app is after the # and never leaves the phone.
 const q = new URLSearchParams(location.hash.slice(1)), name = (q.get('n') || '').slice(0, 40), link = q.get('u') || '', icon = q.get('i') || '', tint = /^[0-9a-f]{6}$/i.test(q.get('c') || '') ? '#' + q.get('c') : '';
@@ -30,11 +32,13 @@ if (ok) {
 }
 </script></head>
 <body><img id="icon" alt=""><h1 id="t"></h1>
+<div id="how">Tap Share below, then<br>Add to Home Screen<br><span>It's under View More</span></div>
+<svg id="arrow" viewBox="0 0 32 92" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3v84M4 75l12 13 12-13"/></svg>
 <ol><li><b>1</b><span>Tap <svg width="20" height="22" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-label="Share"><path d="M6 8H4v12h12V8h-2M10 14V2M6.5 5.5 10 2l3.5 3.5"/></svg> Share. If you don't see it, tap the button beside the address first</span></li><li><b>2</b><span>Tap View More, then Add to Home Screen</span></li><li><b>3</b><span>Tap Add</span></li></ol>
 <a id="open">Open</a><p>You can close this page afterwards.</p>
 <script>
 const $ = i => document.getElementById(i);
-if (ok) { $('t').textContent = navigator.standalone ? name : 'Add ' + name; $('open').href = link; if (art) $('icon').src = art; else $('icon').hidden = true; if (navigator.standalone) { document.body.className = 'app'; if (tint) document.body.style.background = tint; $('t').hidden = true; let late = 0;
+if (ok) { $('t').textContent = navigator.standalone ? name : 'Add ' + name; if (!navigator.standalone && q.get('s') === '1') document.body.className = +(navigator.userAgent.match(/Version\/(\d+)/) || [])[1] >= 27 ? 'in at' : 'in'; $('open').href = link; if (art) $('icon').src = art; else $('icon').hidden = true; if (navigator.standalone) { document.body.className = 'app'; if (tint) document.body.style.background = tint; $('t').hidden = true; let late = 0;
   // The icon is painted first, so what comes up is the app and never an empty page.
   // The button is only for when the app didn't come up.
   const go = () => { $('open').hidden = true; clearTimeout(late); late = setTimeout(() => { $('open').hidden = document.visibilityState !== 'visible'; }, 4000); requestAnimationFrame(() => setTimeout(() => { location.href = link; }, 30)); };
