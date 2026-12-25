@@ -5,7 +5,7 @@ addEventListener('activate', e => e.waitUntil(clients.claim()));
 addEventListener('fetch', e => {
   if (e.request.mode !== 'navigate') return;
   e.respondWith(caches.open('add').then(async c => {
-    const old = await c.match(page), fresh = fetch(page).then(r => { if (r.ok) c.put(page, r.clone()); return r; });
+    const old = await c.match(page), fresh = fetch(page, { cache: 'no-cache' }).then(r => { if (r.ok) c.put(page, r.clone()); return r; });
     if (!old) return fresh;
     e.waitUntil(fresh.catch(() => {})); return old;
   }));
