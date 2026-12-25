@@ -15,6 +15,7 @@ const q = new URLSearchParams(location.hash.slice(1)), name = (q.get('n') || '')
 const ok = /^unhusk:\/\/open\/[0-9A-F-]{36}(\/[0-9A-F-]{36})?$/i.test(link), art = /^[A-Za-z0-9+/=]+$/.test(icon) ? 'data:image/jpeg;base64,' + icon : '';
 // Same link, with a launch screen in the app's own shade when Unhusk has to start first.
 const shade = q.get('d'), way = shade === 'dark' || shade === 'light' ? link.replace(/^unhusk:/i, 'unhusk-' + shade + ':') : link;
+addEventListener('hashchange', () => location.reload());
 if (ok) {
   document.title = name || 'App';
   const add = (t, a) => { const e = document.createElement(t); Object.assign(e, a); document.head.appendChild(e); };
