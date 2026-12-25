@@ -13,6 +13,8 @@ a{color:var(--bg);background:var(--ink);font-weight:600;text-decoration:none;pad
 // Everything about the app is after the # and never leaves the phone.
 const q = new URLSearchParams(location.hash.slice(1)), name = (q.get('n') || '').slice(0, 40), link = q.get('u') || '', icon = q.get('i') || '', tint = /^[0-9a-f]{6}$/i.test(q.get('c') || '') ? '#' + q.get('c') : '';
 const ok = /^unhusk:\/\/open\/[0-9A-F-]{36}(\/[0-9A-F-]{36})?$/i.test(link), art = /^[A-Za-z0-9+/=]+$/.test(icon) ? 'data:image/jpeg;base64,' + icon : '';
+// Same link, with a launch screen in the app's own shade when Unhusk has to start first.
+const shade = q.get('d'), way = shade === 'dark' || shade === 'light' ? link.replace(/^unhusk:/i, 'unhusk-' + shade + ':') : link;
 if (ok) {
   document.title = name || 'App';
   const add = (t, a) => { const e = document.createElement(t); Object.assign(e, a); document.head.appendChild(e); };
@@ -36,7 +38,7 @@ const $ = i => document.getElementById(i);
 if (ok) { $('t').textContent = navigator.standalone ? name : 'Add ' + name; $('open').href = link; if (art) $('icon').src = art; else $('icon').hidden = true; if (navigator.standalone) { document.body.className = 'app'; if (tint) document.body.style.background = tint; $('t').hidden = true; let late = 0;
   // The icon is painted first, so what comes up is the app and never an empty page.
   // The button is only for when the app didn't come up.
-  const go = () => { $('open').hidden = true; clearTimeout(late); late = setTimeout(() => { $('open').hidden = document.visibilityState !== 'visible'; }, 4000); requestAnimationFrame(() => setTimeout(() => { location.href = link; }, 30)); };
+  const go = () => { $('open').hidden = true; clearTimeout(late); late = setTimeout(() => { $('open').hidden = document.visibilityState !== 'visible'; }, 4000); requestAnimationFrame(() => setTimeout(() => { location.href = way; }, 30)); };
   $('icon').decode().catch(() => {}).then(go); addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') go(); }); } }
 else { $('t').textContent = 'Open this page from Unhusk'; $('icon').hidden = true; $('open').hidden = true; document.querySelector('ol').hidden = true; }
 </script></body></html>
